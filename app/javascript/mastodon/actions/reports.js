@@ -1,4 +1,5 @@
 import api from '../api';
+import { posthog } from '../posthog';
 
 import { openModal } from './modal';
 
@@ -20,6 +21,7 @@ export const submitReport = (params, onSuccess, onFail) => (dispatch) => {
 
   api().post('/api/v1/reports', params).then(response => {
     dispatch(submitReportSuccess(response.data));
+    posthog.capture('report_submitted');
     if (onSuccess) onSuccess();
   }).catch(error => {
     dispatch(submitReportFail(error));

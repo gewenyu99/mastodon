@@ -9,11 +9,17 @@ import Mastodon from 'mastodon/containers/mastodon';
 import { me, reduceMotion } from 'mastodon/initial_state';
 import ready from 'mastodon/ready';
 import { store } from 'mastodon/store';
+import { initializePostHog, posthog } from 'mastodon/posthog';
 
 import { isDevelopment, isProduction } from './utils/environment';
 
 function main() {
   perf.start('main()');
+  const posthogClient = initializePostHog();
+
+  if (posthogClient && me) {
+    posthog.identify(me);
+  }
 
   return ready(async () => {
     const mountNode = document.getElementById('mastodon');

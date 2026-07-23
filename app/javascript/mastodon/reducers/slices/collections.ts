@@ -21,6 +21,7 @@ import type {
   CollectionAccountItem,
 } from '@/mastodon/api_types/collections';
 import { initialState, me } from '@/mastodon/initial_state';
+import { posthog } from '@/mastodon/posthog';
 import type { AppDispatch } from '@/mastodon/store';
 import {
   createAppAsyncThunk,
@@ -394,6 +395,13 @@ export const createCollection = createDataLoadingThunk(
   `${collectionSlice.name}/createCollection`,
   ({ payload }: { payload: ApiCreateCollectionPayload }) =>
     apiCreateCollection(payload),
+  (response) => {
+    posthog.capture('collection_created', {
+      discoverable: response.collection.discoverable,
+      sensitive: response.collection.sensitive,
+    });
+    return response;
+  },
 );
 
 export const updateCollection = createDataLoadingThunk(
