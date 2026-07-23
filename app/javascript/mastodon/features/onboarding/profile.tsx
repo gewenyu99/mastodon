@@ -23,6 +23,7 @@ import {
 import { Icon } from 'mastodon/components/icon';
 import { LoadingIndicator } from 'mastodon/components/loading_indicator';
 import { me } from 'mastodon/initial_state';
+import posthog from 'mastodon/posthog';
 import { useAppSelector, useAppDispatch } from 'mastodon/store';
 import { unescapeHTML } from 'mastodon/utils/html';
 
@@ -141,6 +142,11 @@ export const Profile: React.FC<{
       }),
     )
       .then(() => {
+        posthog.capture('onboarding_completed', {
+          uploaded_avatar: Boolean(avatar),
+          uploaded_header: Boolean(header),
+          discoverable,
+        });
         history.push('/home');
         dispatch(closeOnboarding());
         return '';

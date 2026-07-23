@@ -5,6 +5,7 @@ import { throttle } from 'lodash';
 
 import api from 'mastodon/api';
 import { browserHistory } from 'mastodon/components/router';
+import posthog from 'mastodon/posthog';
 import { countableText } from 'mastodon/features/compose/util/counter';
 import { tagHistory } from 'mastodon/settings';
 import { emojiMartSearch } from '@/mastodon/features/emoji/picker';
@@ -257,6 +258,13 @@ export function submitCompose(successCallback) {
 
       dispatch(insertIntoTagHistory(response.data.tags, statusText));
       dispatch(submitComposeSuccess({ ...response.data }));
+      posthog.capture(statusId === null ? 'post_published' : 'post_edited', {
+        visibility: response.data.visibility,
+        has_media: response.data.media_attachments.length > 0,
+        has_poll: response.data.poll !== null,
+        is_reply: response.data.in_reply_to_id !== null,
+        is_quote: response.data.quote !== undefined,
+      });
       if (typeof successCallback === 'function') {
         successCallback(response.data);
       }

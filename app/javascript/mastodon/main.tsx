@@ -9,7 +9,9 @@ import Mastodon from 'mastodon/containers/mastodon';
 import { me, reduceMotion } from 'mastodon/initial_state';
 import ready from 'mastodon/ready';
 import { store } from 'mastodon/store';
+import { PostHogErrorBoundary, PostHogProvider } from '@posthog/react';
 
+import posthog from './posthog';
 import { isDevelopment, isProduction } from './utils/environment';
 
 function main() {
@@ -30,13 +32,21 @@ function main() {
       });
     }
 
+    if (me) {
+      posthog.identify(me);
+    }
+
     const { initializeEmoji } = await import('./features/emoji/index');
     await initializeEmoji();
 
     const root = createRoot(mountNode);
     root.render(
       <StrictMode>
-        <Mastodon {...props} />
+        <PostHogProvider client={posthog}>
+          <PostHogErrorBoundary>
+            <Mastodon {...props} />
+          </PostHogErrorBoundary>
+        </PostHogProvider>
       </StrictMode>,
     );
     store.dispatch(setupBrowserNotifications());
