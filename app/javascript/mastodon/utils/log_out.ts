@@ -1,4 +1,5 @@
 import api from 'mastodon/api';
+import posthog from 'mastodon/posthog';
 
 export async function logOut() {
   try {
@@ -7,9 +8,10 @@ export async function logOut() {
       { headers: { Accept: 'application/json' }, withCredentials: true },
     );
 
-    if (response.status === 200 && response.data.redirect_to)
+    if (response.status === 200 && response.data.redirect_to) {
+      posthog.reset();
       window.location.href = response.data.redirect_to;
-    else
+    } else
       console.error(
         'Failed to log out, got an unexpected non-redirect response from the server',
         response,

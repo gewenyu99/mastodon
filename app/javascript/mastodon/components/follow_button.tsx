@@ -15,6 +15,7 @@ import { openModal } from 'mastodon/actions/modal';
 import { Button } from 'mastodon/components/button';
 import { LoadingIndicator } from 'mastodon/components/loading_indicator';
 import { me } from 'mastodon/initial_state';
+import posthog from 'mastodon/posthog';
 import { useAppDispatch, useAppSelector } from 'mastodon/store';
 
 import { useBreakpoint } from '../features/ui/hooks/useBreakpoint';
@@ -125,6 +126,9 @@ export const FollowButton: React.FC<{
       );
     } else {
       dispatch(followAccount(accountId));
+      posthog.capture('account_followed', {
+        is_follow_request: account?.locked ?? false,
+      });
     }
   }, [signedIn, relationship, accountId, withUnmute, account, dispatch]);
 

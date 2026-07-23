@@ -30,6 +30,7 @@ import {
   unpin,
 } from './interactions';
 import { openModal } from './modal';
+import posthog from '../posthog';
 import {
   deleteStatus,
   editStatus,
@@ -196,6 +197,10 @@ export const statusInteraction = createAppThunk(
           dispatch(unfavourite(statusImmutable));
         } else {
           dispatch(favourite(statusImmutable));
+          posthog.capture('post_favourited', {
+            visibility: status.visibility,
+            has_media: status.media_attachments.length > 0,
+          });
         }
         return;
       case 'mute':
@@ -220,6 +225,10 @@ export const statusInteraction = createAppThunk(
           void dispatch(unreblog({ statusId }));
         } else {
           void dispatch(reblog({ statusId, visibility: status.visibility }));
+          posthog.capture('post_boosted', {
+            visibility: status.visibility,
+            has_media: status.media_attachments.length > 0,
+          });
         }
         return;
       case 'redraft':
