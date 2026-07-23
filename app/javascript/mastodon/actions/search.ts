@@ -7,6 +7,7 @@ import type {
   SearchType as RecentSearchType,
 } from 'mastodon/models/search';
 import { searchHistory } from 'mastodon/settings';
+import { posthog } from 'mastodon/posthog';
 import {
   createDataLoadingThunk,
   createAppAsyncThunk,
@@ -27,12 +28,16 @@ export const submitSearch = createDataLoadingThunk(
   async ({ q, type }: { q: string; type?: ApiSearchType }, { getState }) => {
     const signedIn = !!getState().meta.get('me');
 
-    return apiGetSearch({
+    const results = await apiGetSearch({
       q,
       type,
       resolve: signedIn,
       limit: 11,
     });
+    posthog.capture('search_submitted', {
+      search_type: type ?? 'all',
+    });
+    return results;
   },
   async (data, { dispatch }) => {
     if (data.accounts.length > 0) {

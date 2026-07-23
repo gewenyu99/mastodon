@@ -8,6 +8,7 @@ import { browserHistory } from 'mastodon/components/router';
 import { countableText } from 'mastodon/features/compose/util/counter';
 import { tagHistory } from 'mastodon/settings';
 import { emojiMartSearch } from '@/mastodon/features/emoji/picker';
+import { posthog } from '@/mastodon/posthog';
 
 import { showAlert, showAlertForError } from './alerts';
 import { useEmoji } from './emojis';
@@ -257,6 +258,13 @@ export function submitCompose(successCallback) {
 
       dispatch(insertIntoTagHistory(response.data.tags, statusText));
       dispatch(submitComposeSuccess({ ...response.data }));
+      posthog.capture(statusId === null ? 'post_published' : 'post_updated', {
+        has_media: media.size > 0,
+        has_poll: !!getState().getIn(['compose', 'poll']),
+        has_quote: hasQuote,
+        is_reply: !!getState().getIn(['compose', 'in_reply_to']),
+        visibility: response.data.visibility,
+      });
       if (typeof successCallback === 'function') {
         successCallback(response.data);
       }

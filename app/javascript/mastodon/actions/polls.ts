@@ -1,6 +1,7 @@
 import { apiGetPoll, apiPollVote } from 'mastodon/api/polls';
 import type { ApiPollJSON } from 'mastodon/api_types/polls';
 import { createPollFromServerJSON } from 'mastodon/models/poll';
+import { posthog } from 'mastodon/posthog';
 import {
   createAppAsyncThunk,
   createDataLoadingThunk,
@@ -23,8 +24,14 @@ export const importFetchedPoll = createAppAsyncThunk(
 
 export const vote = createDataLoadingThunk(
   'poll/vote',
-  ({ pollId, choices }: { pollId: string; choices: string[] }) =>
-    apiPollVote(pollId, choices),
+  async ({ pollId, choices }: { pollId: string; choices: string[] }) => {
+    const poll = await apiPollVote(pollId, choices);
+    posthog.capture('poll_voted', {
+      choice_count: choices.length,
+      multiple_choice: poll.multiple,
+    });
+    return poll;
+  },
   async (poll, { dispatch, discardLoadData }) => {
     await dispatch(importFetchedPoll({ poll }));
     return discardLoadData;

@@ -1,4 +1,5 @@
 import { boostModal } from 'mastodon/initial_state';
+import { posthog } from 'mastodon/posthog';
 
 import api, { getLinks } from '../api';
 
@@ -60,6 +61,9 @@ export function favourite(status) {
     api().post(`/api/v1/statuses/${status.get('id')}/favourite`).then(function (response) {
       dispatch(importFetchedStatus(response.data));
       dispatch(favouriteSuccess(status));
+      posthog.capture('status_favourited', {
+        visibility: response.data.visibility,
+      });
     }).catch(function (error) {
       dispatch(favouriteFail(status, error));
     });
@@ -136,6 +140,9 @@ export function bookmark(status) {
     api().post(`/api/v1/statuses/${status.get('id')}/bookmark`).then(function (response) {
       dispatch(importFetchedStatus(response.data));
       dispatch(bookmarkSuccess(status, response.data));
+      posthog.capture('status_bookmarked', {
+        visibility: response.data.visibility,
+      });
     }).catch(function (error) {
       dispatch(bookmarkFail(status, error));
     });
